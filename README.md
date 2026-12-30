@@ -24,7 +24,11 @@ npm run typecheck
 npm run build
 ```
 
-The API listens on `PORT` (default `4000`) for production. `npm run build` creates the Vite bundle in `dist` and compiled API files in `server/dist`.
+`npm run build` creates the Vite bundle in `dist` and compiled Express files in `server/dist`. `npm start` serves both the built frontend and `/api` from one Express process on `PORT` (default `4000`).
+
+## Deploy to Render
+
+The `render.yaml` blueprint configures one Node web service. Render runs `npm ci && npm run build`, then `npm start`; Express serves the built frontend from `dist` and continues to serve the API under `/api`. The service uses Render's `PORT` environment variable and `/api/health` as its health check. The supplied JSON stays at `data/service-usage.json` and is loaded relative to the compiled server module.
 
 ## Dashboard behavior
 

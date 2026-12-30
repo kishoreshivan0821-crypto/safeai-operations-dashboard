@@ -1,4 +1,5 @@
 import express, { type Request } from 'express';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { DataQuality, NormalizedRecord, UsageRecord } from './data.js';
 import { analyzeRecords, getServiceSignals, loadRecords } from './data.js';
@@ -71,6 +72,16 @@ export function createApp(source?: UsageRecord[]) {
   app.get('/api/dashboard', (req: Request, res) => {
     const result = dashboardResponse(records, quality, req.query);
     return res.status(result.status).json(result.body);
+  });
+  app.use('/api', (_req, res) => res.status(404).json({ error: 'API route not found' }));
+
+  const clientDist = fileURLToPath(new URL('../../dist/', import.meta.url));
+  app.use(express.static(clientDist, { index: false, fallthrough: true }));
+  app.get(/.*/, (req, res, next) => {
+    if (!req.accepts('html')) return res.status(404).end();
+    return res.sendFile(join(clientDist, 'index.html'), (error) => {
+      if (error) next(error);
+    });
   });
   return app;
 }
